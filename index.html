@@ -52,15 +52,19 @@
                   <label for="k-loc"`;
       page = page.replace(locationMarker, packageChooser + `
 ` + locationMarker);
-      page = page.replace(/\s*<input type="range" min="10" max="300" step="5" value="\{\{ f\.guests \}\}" sc-camel-on-change="\{\{ setGuests \}\}" aria-label="Guest count slider" style="width:100%;accent-color:#C9A227">/g, '');
+      const guestStart = page.indexOf(`                <div style="display:flex;flex-direction:column;gap:9px">
+                  <label for="k-guests"`);
+      const guestEnd = page.indexOf(`                <div style="display:flex;flex-direction:column;gap:9px">
+                  <label for="k-loc"`, guestStart);
+      if (guestStart >= 0 && guestEnd > guestStart) page = page.slice(0, guestStart) + page.slice(guestEnd);
       page = page.replace(/\s*<option value="Basic">Basic<\/option>/g, '');
       page = page.replace(
         "if (k === 'pkg') return t ? '' : 'Pick a package, or choose “Not sure yet.”';",
-        "if (k === 'pkg') { if (!t) return 'Pick a package, or choose “Not sure yet.”'; const g = Number(this.state.f.guests); const ranges = { Basic: [1, 9], Standard: [10, 20], Premium: [25, 45], \"Kristal's Full Experience\": [46, 50] }; if (ranges[t] && (g < ranges[t][0] || g > ranges[t][1])) return 'This package is for ' + ranges[t][0] + '–' + ranges[t][1] + ' guests. Choose the package that matches your guest count.'; return ''; }"
+        "if (k === 'pkg') return t ? '' : 'Pick a package, or choose “Not sure yet.”';"
       );
       page = page.replace(
         "if (step === 1) return ['eventType', 'date', 'guests', 'location'];\n    if (step === 2) return ['pkg'];",
-        "if (step === 1) return ['eventType', 'date', 'guests', 'location', 'pkg'];\n    if (step === 2) return [];"
+        "if (step === 1) return ['eventType', 'date', 'location', 'pkg'];\n    if (step === 2) return [];"
       );
       template.textContent = JSON.stringify(page);
     });
