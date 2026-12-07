@@ -48,14 +48,12 @@
                     <span style="font-size:13px;color:#D9A34A">{{ err.pkg }}</span>
                   </sc-if>
                 </div>`;
-      const locationMarker = `                <div style="display:flex;flex-direction:column;gap:9px">
-                  <label for="k-loc"`;
-      page = page.replace(locationMarker, packageChooser + `
-` + locationMarker);
-      const guestStart = page.indexOf(`                <div style="display:flex;flex-direction:column;gap:9px">
-                  <label for="k-guests"`);
-      const guestEnd = page.indexOf(`                <div style="display:flex;flex-direction:column;gap:9px">
-                  <label for="k-loc"`, guestStart);
+      const locationLabel = page.indexOf('<label for="k-loc"');
+      const locationStart = page.lastIndexOf('<div style="display:flex;flex-direction:column;gap:9px">', locationLabel);
+      if (locationStart >= 0) page = page.slice(0, locationStart) + packageChooser + page.slice(locationStart);
+      const guestLabel = page.indexOf('<label for="k-guests"');
+      const guestStart = page.lastIndexOf('<div style="display:flex;flex-direction:column;gap:9px">', guestLabel);
+      const guestEnd = page.indexOf('<div style="display:flex;flex-direction:column;gap:9px">', guestStart + 1);
       if (guestStart >= 0 && guestEnd > guestStart) page = page.slice(0, guestStart) + page.slice(guestEnd);
       page = page.replace(/\s*<option value="Basic">Basic<\/option>/g, '');
       page = page.replace(
