@@ -38,7 +38,6 @@
                   <label for="k-pkg-first" style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#C9A227">Choose a package for your guest count</label>
                   <sc-raw-select id="k-pkg-first" value="{{ f.pkg }}" sc-camel-on-change="{{ setPkg }}" sc-camel-on-blur="{{ blurPkg }}" style="background:#1B1B1E;border:1px solid rgba(201,162,39,0.28);border-radius:2px;padding:15px 14px;color:#F6F2E9;font-size:15px">
                     <option value="">Select a package</option>
-                    <option value="Basic">Basic — up to 9 guests — starting at $765</option>
                     <option value="Standard">Standard — 10–20 guests — starting at $1,700</option>
                     <option value="Premium">Premium — 25–45 guests — starting at $3,650</option>
                     <option value="Kristal's Full Experience">Kristal's Full Experience — up to 50 guests — starting at $5,500</option>
@@ -53,6 +52,8 @@
                   <label for="k-loc"`;
       page = page.replace(locationMarker, packageChooser + `
 ` + locationMarker);
+      page = page.replace(/\s*<input type="range" min="10" max="300" step="5" value="\{\{ f\.guests \}\}" sc-camel-on-change="\{\{ setGuests \}\}" aria-label="Guest count slider" style="width:100%;accent-color:#C9A227">/g, '');
+      page = page.replace(/\s*<option value="Basic">Basic<\/option>/g, '');
       page = page.replace(
         "if (k === 'pkg') return t ? '' : 'Pick a package, or choose “Not sure yet.”';",
         "if (k === 'pkg') { if (!t) return 'Pick a package, or choose “Not sure yet.”'; const g = Number(this.state.f.guests); const ranges = { Basic: [1, 9], Standard: [10, 20], Premium: [25, 45], \"Kristal's Full Experience\": [46, 50] }; if (ranges[t] && (g < ranges[t][0] || g > ranges[t][1])) return 'This package is for ' + ranges[t][0] + '–' + ranges[t][1] + ' guests. Choose the package that matches your guest count.'; return ''; }"
