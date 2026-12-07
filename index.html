@@ -23,6 +23,19 @@
   <div id="__bundler_loading">Unpacking...</div>
 
   <script>
+    // Keep the published Standard package price aligned with the current offer.
+    // This runs before the bundled page renderer reads the embedded template.
+    document.addEventListener('DOMContentLoaded', function() {
+      const template = document.querySelector('script[type="__bundler/template"]');
+      if (!template) return;
+      template.textContent = template.textContent.replace(
+        "price: 'Pricing on request', featured: false,\\n      includes: ['Table linens & runners'",
+        "price: 'Starting at $1,700', featured: false,\\n      includes: ['Table linens & runners'"
+      );
+    });
+  </script>
+
+  <script>
     
 document.addEventListener('DOMContentLoaded', async function() {
   const loading = document.getElementById('__bundler_loading');
