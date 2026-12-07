@@ -69,7 +69,7 @@
       // Fallback for serialized templates whose line breaks remain escaped.
       page = page.replace(
         /if \(step === 1\) return \[[^\]]*\];\s*if \(step === 2\) return \[[^\]]*\];/,
-        "if (step === 1) return ['eventType', 'date', 'pkg'];\\n    if (step === 2) return [];"
+        "if (step === 1) return ['eventType', 'date', 'pkg'];\n    if (step === 2) return [];"
       );
       page = page.replace(
         /                <div style="display:flex;flex-direction:column;gap:9px">\s*<label for="k-guests"[\s\S]*?(?=                <div style="display:flex;flex-direction:column;gap:9px">\s*<label for="k-loc")/,
