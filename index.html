@@ -64,7 +64,7 @@
       );
       page = page.replace(
         "if (step === 1) return ['eventType', 'date', 'guests', 'location'];\n    if (step === 2) return ['pkg'];",
-        "if (step === 1) return ['eventType', 'date', 'location', 'pkg'];\n    if (step === 2) return [];"
+        "if (step === 1) return ['eventType', 'date', 'pkg'];\n    if (step === 2) return [];"
       );
       template.textContent = JSON.stringify(page);
     });
