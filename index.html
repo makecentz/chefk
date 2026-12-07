@@ -23,15 +23,45 @@
   <div id="__bundler_loading">Unpacking...</div>
 
   <script>
-    // Keep the published Standard package price aligned with the current offer.
-    // This runs before the bundled page renderer reads the embedded template.
+    // Apply the current package rules before the bundled page renderer reads the template.
     document.addEventListener('DOMContentLoaded', function() {
       const template = document.querySelector('script[type="__bundler/template"]');
       if (!template) return;
-      template.textContent = template.textContent.replace(
+      let page = JSON.parse(template.textContent);
+      page = page.replace(
         "price: 'Pricing on request', featured: false,\\n      includes: ['Table linens & runners'",
         "price: 'Starting at $1,700', featured: false,\\n      includes: ['Table linens & runners'"
       );
+
+      const packageChooser = `
+                <div style="display:flex;flex-direction:column;gap:9px">
+                  <label for="k-pkg-first" style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#C9A227">Choose a package for your guest count</label>
+                  <sc-raw-select id="k-pkg-first" value="{{ f.pkg }}" sc-camel-on-change="{{ setPkg }}" sc-camel-on-blur="{{ blurPkg }}" style="background:#1B1B1E;border:1px solid rgba(201,162,39,0.28);border-radius:2px;padding:15px 14px;color:#F6F2E9;font-size:15px">
+                    <option value="">Select a package</option>
+                    <option value="Basic">Basic — up to 9 guests — starting at $765</option>
+                    <option value="Standard">Standard — 10–20 guests — starting at $1,700</option>
+                    <option value="Premium">Premium — 25–45 guests — starting at $3,650</option>
+                    <option value="Kristal's Full Experience">Kristal's Full Experience — up to 50 guests — starting at $5,500</option>
+                    <option value="Not sure yet">Not sure yet — I need help choosing</option>
+                  </sc-raw-select>
+                  <span style="font-size:12.5px;color:#9A948A">Please choose the package that matches your guest count. For counts outside these ranges, select “Not sure yet.”</span>
+                  <sc-if value="{{ err.pkg }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:13px;color:#D9A34A">{{ err.pkg }}</span>
+                  </sc-if>
+                </div>`;
+      const locationMarker = `                <div style="display:flex;flex-direction:column;gap:9px">
+                  <label for="k-loc"`;
+      page = page.replace(locationMarker, packageChooser + `
+` + locationMarker);
+      page = page.replace(
+        "if (k === 'pkg') return t ? '' : 'Pick a package, or choose “Not sure yet.”';",
+        "if (k === 'pkg') { if (!t) return 'Pick a package, or choose “Not sure yet.”'; const g = Number(this.state.f.guests); const ranges = { Basic: [1, 9], Standard: [10, 20], Premium: [25, 45], \"Kristal's Full Experience\": [46, 50] }; if (ranges[t] && (g < ranges[t][0] || g > ranges[t][1])) return 'This package is for ' + ranges[t][0] + '–' + ranges[t][1] + ' guests. Choose the package that matches your guest count.'; return ''; }"
+      );
+      page = page.replace(
+        "if (step === 1) return ['eventType', 'date', 'guests', 'location'];\n    if (step === 2) return ['pkg'];",
+        "if (step === 1) return ['eventType', 'date', 'guests', 'location', 'pkg'];\n    if (step === 2) return [];"
+      );
+      template.textContent = JSON.stringify(page);
     });
   </script>
 
